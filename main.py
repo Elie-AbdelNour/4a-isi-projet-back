@@ -1,5 +1,6 @@
 import os
 import secrets
+from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
 import jwt
@@ -20,7 +21,7 @@ app = FastAPI()
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 COOKIE_NAME = "access_token"
-IS_PROD = os.getenv("env").lower() == "prod"
+IS_PROD = os.getenv("env", "dev").lower() == "prod"
 
 password_hash = PasswordHash.recommended()
 
@@ -62,7 +63,11 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 
 def create_access_token(user_id, role):
-    payload = {"user_id": user_id, "role": role}
+    payload = {
+        "user_id": user_id,
+        "role": role,
+        "exp": datetime.now(timezone.utc) + timedelta(days=1),
+    }
     return jwt.encode(payload, SECRET_KEY, algorithm="HS256")
 
 
