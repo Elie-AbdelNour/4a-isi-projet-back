@@ -1,0 +1,3 @@
+[submodule "database"]
+	path = database
+	url = https://github.com/Elie-AbdelNour/4a-isi-projet-db.git
