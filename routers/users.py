@@ -1,12 +1,12 @@
 import secrets
 
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlmodel import select
 
-from auth import COOKIE_NAME, CurrentUser, password_hash, setup_access_token
+from auth import COOKIE_NAME, CurrentUser, password_hash, require_admin, setup_access_token
 from config import SessionDep
 from dto.login import LoginRequest, SignupRequest
-from dto.user import ChangePasswordRequest, UserPublic
+from dto.user import BlockUserRequest, ChangePasswordRequest, UserPublic
 from models.user import User
 
 router = APIRouter()
@@ -92,3 +92,25 @@ def change_password(
     session.commit()
 
     return {}
+
+
+@router.get("/users", response_model=list[UserPublic], dependencies=[Depends(require_admin)])
+def list_users(session: SessionDep):
+    return session.exec(select(User)).all()
+
+
+@router.patch("/users/{user_id}", response_model=UserPublic, dependencies=[Depends(require_admin)])
+def block_user(user_id: int, data: BlockUserRequest, session: SessionDep):
+    user = session.get(User, user_id)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found",
+        )
+
+    user.is_blocked = data.is_blocked
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+
+    return user
