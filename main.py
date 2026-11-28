@@ -2,12 +2,13 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from routers import products, users
+from routers import closure_days, products, users
 
 app = FastAPI()
 
 app.include_router(users.router)
 app.include_router(products.router)
+app.include_router(closure_days.router)
 
 
 @app.exception_handler(RequestValidationError)
