@@ -3,9 +3,10 @@ import secrets
 from fastapi import APIRouter, HTTPException, Response, status
 from sqlmodel import select
 
-from auth import password_hash, setup_access_token
+from auth import COOKIE_NAME, CurrentUser, password_hash, setup_access_token
 from config import SessionDep
 from dto.login import LoginRequest, SignupRequest
+from dto.user import ChangePasswordRequest, UserPublic
 from models.user import User
 
 router = APIRouter()
@@ -59,5 +60,35 @@ def login(
         )
 
     setup_access_token(response, user)
+
+    return {}
+
+
+@router.post("/logout")
+def logout(response: Response):
+    response.delete_cookie(COOKIE_NAME)
+    return {}
+
+
+@router.get("/me", response_model=UserPublic)
+def me(user: CurrentUser):
+    return user
+
+
+@router.patch("/me/password")
+def change_password(
+        data: ChangePasswordRequest,
+        user: CurrentUser,
+        session: SessionDep,
+):
+    if not password_hash.verify(data.old_password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect password",
+        )
+
+    user.password_hash = password_hash.hash(data.new_password)
+    session.add(user)
+    session.commit()
 
     return {}
