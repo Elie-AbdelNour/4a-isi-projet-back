@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class LoginRequest(BaseModel):
@@ -8,4 +8,3 @@ class LoginRequest(BaseModel):
 
 class SignupRequest(BaseModel):
     username: str
-    password: str = Field(min_length=8, max_length=20)

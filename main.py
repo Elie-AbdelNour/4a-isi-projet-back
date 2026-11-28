@@ -1,4 +1,5 @@
 import os
+import secrets
 from typing import Annotated
 
 import jwt
@@ -77,7 +78,7 @@ def setup_access_token(response: Response, user: User):
     )
 
 
-@app.post("/signup")
+@app.post("/signup", status_code=status.HTTP_201_CREATED)
 def signup(
         response: Response,
         data: SignupRequest,
@@ -91,7 +92,9 @@ def signup(
             detail="username already in use",
         )
 
-    user = User(username=data.username, password_hash=password_hash.hash(data.password))
+    password = secrets.token_urlsafe(12)
+
+    user = User(username=data.username, password_hash=password_hash.hash(password))
 
     session.add(user)
     session.commit()
@@ -99,7 +102,7 @@ def signup(
 
     setup_access_token(response, user)
 
-    return {}
+    return {"password": password}
 
 
 @app.post("/login")
