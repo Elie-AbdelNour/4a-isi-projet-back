@@ -11,6 +11,7 @@ load_dotenv()
 SECRET_KEY = os.getenv("SECRET_KEY")
 IS_PROD = os.getenv("env", "dev").lower() == "prod"
 DATABASE_FILE = os.getenv("database_file")
+CORS_ORIGINS = os.getenv("cors_origins", "").split(",")
 
 sqlite_url = f"sqlite:///{DATABASE_FILE}"
 
