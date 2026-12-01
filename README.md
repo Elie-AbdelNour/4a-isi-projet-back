@@ -10,12 +10,12 @@ Design and analysis: [DESIGN.md](DESIGN.md)
 ## Other repositories
 
 - [4a-isi-projet-db](https://github.com/Elie-AbdelNour/4a-isi-projet-db) (submodule in `database/`)
-- [4a-isi-projet-front](https://github.com/Elie-AbdelNour/4a-isi-projet-front)
+- [4a-isi-projet-front](https://github.com/Elie-AbdelNour/4a-isi-projet-front) (submodule in `front/`)
 
 ## Setup
 
 ```sh
-git clone --recurse-submodules=database https://github.com/Elie-AbdelNour/4a-isi-projet-back.git
+git clone --recurse-submodules https://github.com/Elie-AbdelNour/4a-isi-projet-back.git
 cd 4a-isi-projet-back
 python3 -m venv .venv
 source .venv/bin/activate
